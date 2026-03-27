@@ -1,0 +1,65 @@
+import { Router, type IRouter } from "express";
+import { db, giveawaysTable, insertGiveawaySchema } from "@workspace/db";
+import { eq } from "drizzle-orm";
+
+const router: IRouter = Router();
+
+router.get("/giveaways", async (req, res) => {
+  try {
+    const giveaways = await db
+      .select()
+      .from(giveawaysTable)
+      .where(eq(giveawaysTable.isActive, true))
+      .orderBy(giveawaysTable.endsAt);
+    res.json(giveaways);
+  } catch (err) {
+    req.log.error({ err }, "Failed to fetch giveaways");
+    res.status(500).json({ error: "Failed to fetch giveaways" });
+  }
+});
+
+router.post("/giveaways", async (req, res) => {
+  try {
+    const parsed = insertGiveawaySchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "Invalid input", details: parsed.error.issues });
+      return;
+    }
+    const [giveaway] = await db.insert(giveawaysTable).values(parsed.data).returning();
+    res.status(201).json(giveaway);
+  } catch (err) {
+    req.log.error({ err }, "Failed to create giveaway");
+    res.status(500).json({ error: "Failed to create giveaway" });
+  }
+});
+
+router.get("/giveaways/:id", async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    const [giveaway] = await db
+      .select()
+      .from(giveawaysTable)
+      .where(eq(giveawaysTable.id, id));
+    if (!giveaway) {
+      res.status(404).json({ error: "Giveaway not found" });
+      return;
+    }
+    res.json(giveaway);
+  } catch (err) {
+    req.log.error({ err }, "Failed to fetch giveaway");
+    res.status(500).json({ error: "Failed to fetch giveaway" });
+  }
+});
+
+router.delete("/giveaways/:id", async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    await db.delete(giveawaysTable).where(eq(giveawaysTable.id, id));
+    res.status(204).send();
+  } catch (err) {
+    req.log.error({ err }, "Failed to delete giveaway");
+    res.status(500).json({ error: "Failed to delete giveaway" });
+  }
+});
+
+export default router;

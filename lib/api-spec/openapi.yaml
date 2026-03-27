@@ -1,6 +1,5 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
   description: API specification
@@ -10,6 +9,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: giveaways
+    description: Giveaway operations
 paths:
   /healthz:
     get:
@@ -24,6 +25,71 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /giveaways:
+    get:
+      operationId: listGiveaways
+      tags: [giveaways]
+      summary: List all active giveaways
+      description: Returns all current/active giveaways
+      responses:
+        "200":
+          description: List of giveaways
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Giveaway"
+    post:
+      operationId: createGiveaway
+      tags: [giveaways]
+      summary: Create a new giveaway
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateGiveaway"
+      responses:
+        "201":
+          description: Created giveaway
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Giveaway"
+  /giveaways/{id}:
+    get:
+      operationId: getGiveaway
+      tags: [giveaways]
+      summary: Get a giveaway by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Giveaway
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Giveaway"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteGiveaway
+      tags: [giveaways]
+      summary: Delete a giveaway
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
 components:
   schemas:
     HealthStatus:
@@ -33,4 +99,61 @@ components:
           type: string
       required:
         - status
-
+    Giveaway:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        prize:
+          type: string
+        endsAt:
+          type: string
+          format: date-time
+        entryLink:
+          type: string
+        imageUrl:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - description
+        - prize
+        - endsAt
+        - entryLink
+        - isActive
+        - createdAt
+    CreateGiveaway:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        prize:
+          type: string
+        endsAt:
+          type: string
+          format: date-time
+        entryLink:
+          type: string
+        imageUrl:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+      required:
+        - title
+        - description
+        - prize
+        - endsAt
+        - entryLink

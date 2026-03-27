@@ -14,3 +14,59 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * Returns all current/active giveaways
+ * @summary List all active giveaways
+ */
+export const ListGiveawaysResponseItem = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  description: zod.string(),
+  prize: zod.string(),
+  endsAt: zod.date(),
+  entryLink: zod.string(),
+  imageUrl: zod.string().nullish(),
+  isActive: zod.boolean(),
+  createdAt: zod.date(),
+});
+export const ListGiveawaysResponse = zod.array(ListGiveawaysResponseItem);
+
+/**
+ * @summary Create a new giveaway
+ */
+export const CreateGiveawayBody = zod.object({
+  title: zod.string(),
+  description: zod.string(),
+  prize: zod.string(),
+  endsAt: zod.date(),
+  entryLink: zod.string(),
+  imageUrl: zod.string().nullish(),
+  isActive: zod.boolean().optional(),
+});
+
+/**
+ * @summary Get a giveaway by ID
+ */
+export const GetGiveawayParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetGiveawayResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  description: zod.string(),
+  prize: zod.string(),
+  endsAt: zod.date(),
+  entryLink: zod.string(),
+  imageUrl: zod.string().nullish(),
+  isActive: zod.boolean(),
+  createdAt: zod.date(),
+});
+
+/**
+ * @summary Delete a giveaway
+ */
+export const DeleteGiveawayParams = zod.object({
+  id: zod.coerce.number(),
+});

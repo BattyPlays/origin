@@ -5,18 +5,21 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type { CreateGiveaway, Giveaway, HealthStatus } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
-import type { ErrorType } from "../custom-fetch";
+import type { ErrorType, BodyType } from "../custom-fetch";
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -99,3 +102,336 @@ export function useHealthCheck<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * Returns all current/active giveaways
+ * @summary List all active giveaways
+ */
+export const getListGiveawaysUrl = () => {
+  return `/api/giveaways`;
+};
+
+export const listGiveaways = async (
+  options?: RequestInit,
+): Promise<Giveaway[]> => {
+  return customFetch<Giveaway[]>(getListGiveawaysUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListGiveawaysQueryKey = () => {
+  return [`/api/giveaways`] as const;
+};
+
+export const getListGiveawaysQueryOptions = <
+  TData = Awaited<ReturnType<typeof listGiveaways>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listGiveaways>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListGiveawaysQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listGiveaways>>> = ({
+    signal,
+  }) => listGiveaways({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listGiveaways>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListGiveawaysQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listGiveaways>>
+>;
+export type ListGiveawaysQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List all active giveaways
+ */
+
+export function useListGiveaways<
+  TData = Awaited<ReturnType<typeof listGiveaways>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listGiveaways>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListGiveawaysQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a new giveaway
+ */
+export const getCreateGiveawayUrl = () => {
+  return `/api/giveaways`;
+};
+
+export const createGiveaway = async (
+  createGiveaway: CreateGiveaway,
+  options?: RequestInit,
+): Promise<Giveaway> => {
+  return customFetch<Giveaway>(getCreateGiveawayUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createGiveaway),
+  });
+};
+
+export const getCreateGiveawayMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createGiveaway>>,
+    TError,
+    { data: BodyType<CreateGiveaway> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createGiveaway>>,
+  TError,
+  { data: BodyType<CreateGiveaway> },
+  TContext
+> => {
+  const mutationKey = ["createGiveaway"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createGiveaway>>,
+    { data: BodyType<CreateGiveaway> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createGiveaway(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateGiveawayMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createGiveaway>>
+>;
+export type CreateGiveawayMutationBody = BodyType<CreateGiveaway>;
+export type CreateGiveawayMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create a new giveaway
+ */
+export const useCreateGiveaway = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createGiveaway>>,
+    TError,
+    { data: BodyType<CreateGiveaway> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createGiveaway>>,
+  TError,
+  { data: BodyType<CreateGiveaway> },
+  TContext
+> => {
+  return useMutation(getCreateGiveawayMutationOptions(options));
+};
+
+/**
+ * @summary Get a giveaway by ID
+ */
+export const getGetGiveawayUrl = (id: number) => {
+  return `/api/giveaways/${id}`;
+};
+
+export const getGiveaway = async (
+  id: number,
+  options?: RequestInit,
+): Promise<Giveaway> => {
+  return customFetch<Giveaway>(getGetGiveawayUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetGiveawayQueryKey = (id: number) => {
+  return [`/api/giveaways/${id}`] as const;
+};
+
+export const getGetGiveawayQueryOptions = <
+  TData = Awaited<ReturnType<typeof getGiveaway>>,
+  TError = ErrorType<void>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getGiveaway>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetGiveawayQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getGiveaway>>> = ({
+    signal,
+  }) => getGiveaway(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getGiveaway>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetGiveawayQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getGiveaway>>
+>;
+export type GetGiveawayQueryError = ErrorType<void>;
+
+/**
+ * @summary Get a giveaway by ID
+ */
+
+export function useGetGiveaway<
+  TData = Awaited<ReturnType<typeof getGiveaway>>,
+  TError = ErrorType<void>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getGiveaway>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetGiveawayQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Delete a giveaway
+ */
+export const getDeleteGiveawayUrl = (id: number) => {
+  return `/api/giveaways/${id}`;
+};
+
+export const deleteGiveaway = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteGiveawayUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteGiveawayMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteGiveaway>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteGiveaway>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteGiveaway"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteGiveaway>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteGiveaway(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteGiveawayMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteGiveaway>>
+>;
+
+export type DeleteGiveawayMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Delete a giveaway
+ */
+export const useDeleteGiveaway = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteGiveaway>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteGiveaway>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteGiveawayMutationOptions(options));
+};

@@ -48,6 +48,12 @@ Every package extends `tsconfig.base.json` which sets `composite: true`. The roo
 - `pnpm run build` — runs `typecheck` first, then recursively runs `build` in all packages that define it
 - `pnpm run typecheck` — runs `tsc --build --emitDeclarationOnly` using project references
 
+## Artifacts
+
+### `artifacts/giveaways-site` (`@workspace/giveaways-site`)
+
+Public-facing React + Vite website that displays current active giveaways. Fetches giveaways from `GET /api/giveaways`. Features a hero section, animated giveaway cards with countdown timers, and an empty state image. Packages: `date-fns`, `framer-motion`, `clsx`, `tailwind-merge`.
+
 ## Packages
 
 ### `artifacts/api-server` (`@workspace/api-server`)

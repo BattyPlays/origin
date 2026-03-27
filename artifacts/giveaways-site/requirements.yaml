@@ -1,0 +1,21 @@
+packages:
+  "framer-motion": "For premium card interactions, enter animations, and celebratory page transitions"
+  "date-fns": "For formatting giveaway end dates and calculating time remaining"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility to cleanly merge Tailwind classes"
+
+images:
+  - path: "artifacts/giveaways-site/public/images/hero-bg.png"
+    description: "Abstract celebratory 3d shapes floating, glowing balloons, confetti, vibrant neon pink and orange and purple lighting, dark background, cinematic, depth of field, premium quality"
+    aspect_ratio: "16:9"
+  - path: "artifacts/giveaways-site/public/images/empty-state.png"
+    description: "A beautifully lit, open but empty glowing neon gift box on a dark purple background, highly detailed 3d render, cinematic lighting"
+    aspect_ratio: "1:1"
+  - path: "artifacts/giveaways-site/public/images/default-giveaway.png"
+    description: "A glowing neon gift box with a brightly illuminated ribbon, mysterious, exciting, dark background, vibrant pink and gold colors, highly detailed 3d render"
+    aspect_ratio: "16:9"
+
+notes:
+  - Hooks are imported directly from @workspace/api-client-react as per the workspace setup.
+  - The UI uses a dark, vibrant, "celebratory" theme with glassmorphism effects.
+  - External links for giveaways are handled securely with target="_blank" rel="noopener noreferrer".

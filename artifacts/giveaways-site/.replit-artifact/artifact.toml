@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Giveaways"
+version = "1.0.0"
+id = "artifacts/giveaways-site"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18536
+
+[services.development]
+run = "pnpm --filter @workspace/giveaways-site run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/giveaways-site", "run", "build" ]
+publicDir = "artifacts/giveaways-site/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18536"
+BASE_PATH = "/"

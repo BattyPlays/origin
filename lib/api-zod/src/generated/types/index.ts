@@ -6,4 +6,6 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./createGiveaway";
+export * from "./giveaway";
 export * from "./healthStatus";

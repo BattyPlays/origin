@@ -8,3 +8,25 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface Giveaway {
+  id: number;
+  title: string;
+  description: string;
+  prize: string;
+  endsAt: string;
+  entryLink: string;
+  imageUrl?: string | null;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface CreateGiveaway {
+  title: string;
+  description: string;
+  prize: string;
+  endsAt: string;
+  entryLink: string;
+  imageUrl?: string | null;
+  isActive?: boolean;
+}
