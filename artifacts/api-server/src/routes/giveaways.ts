@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
-import { db, giveawaysTable, insertGiveawaySchema } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import { db, giveawaysTable, giveawayEntriesTable, insertGiveawaySchema } from "@workspace/db";
+import { eq, and } from "drizzle-orm";
 import { sendGiveawayEntry } from "../lib/mailer";
 
 const router: IRouter = Router();
@@ -44,6 +44,8 @@ router.post("/giveaways/:id/enter", async (req, res) => {
       return;
     }
 
+    const normalizedUsername = username.trim().toLowerCase();
+
     const [giveaway] = await db
       .select()
       .from(giveawaysTable)
@@ -53,6 +55,26 @@ router.post("/giveaways/:id/enter", async (req, res) => {
       res.status(404).json({ success: false, message: "Giveaway not found" });
       return;
     }
+
+    const [existing] = await db
+      .select()
+      .from(giveawayEntriesTable)
+      .where(
+        and(
+          eq(giveawayEntriesTable.giveawayId, id),
+          eq(giveawayEntriesTable.username, normalizedUsername)
+        )
+      );
+
+    if (existing) {
+      res.status(409).json({ success: false, message: "This username has already entered this giveaway." });
+      return;
+    }
+
+    await db.insert(giveawayEntriesTable).values({
+      giveawayId: id,
+      username: normalizedUsername,
+    });
 
     await sendGiveawayEntry({ giveawayTitle: giveaway.title, username: username.trim() });
 
