@@ -15,7 +15,7 @@ export default function Home() {
         <img 
           src={`${import.meta.env.BASE_URL}images/hero-bg.png`} 
           alt="Celebration background" 
-          className="w-full h-full object-cover opacity-40 mix-blend-screen"
+          className="w-full h-full object-cover opacity-60"
         />
       </div>
 
