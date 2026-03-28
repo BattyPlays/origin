@@ -7,5 +7,7 @@
  */
 
 export * from "./createGiveaway";
+export * from "./enterGiveaway";
+export * from "./enterGiveawayResponse";
 export * from "./giveaway";
 export * from "./healthStatus";

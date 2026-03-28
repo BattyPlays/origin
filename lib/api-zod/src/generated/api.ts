@@ -46,6 +46,22 @@ export const CreateGiveawayBody = zod.object({
 });
 
 /**
+ * @summary Enter a giveaway with a username
+ */
+export const EnterGiveawayParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const EnterGiveawayBody = zod.object({
+  username: zod.string(),
+});
+
+export const EnterGiveawayResponse = zod.object({
+  success: zod.boolean(),
+  message: zod.string(),
+});
+
+/**
  * @summary Get a giveaway by ID
  */
 export const GetGiveawayParams = zod.object({

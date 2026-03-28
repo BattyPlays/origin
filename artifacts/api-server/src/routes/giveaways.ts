@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import { db, giveawaysTable, insertGiveawaySchema } from "@workspace/db";
 import { eq } from "drizzle-orm";
+import { sendGiveawayEntry } from "../lib/mailer";
 
 const router: IRouter = Router();
 
@@ -30,6 +31,35 @@ router.post("/giveaways", async (req, res) => {
   } catch (err) {
     req.log.error({ err }, "Failed to create giveaway");
     res.status(500).json({ error: "Failed to create giveaway" });
+  }
+});
+
+router.post("/giveaways/:id/enter", async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    const { username } = req.body;
+
+    if (!username || typeof username !== "string" || !username.trim()) {
+      res.status(400).json({ success: false, message: "Username is required" });
+      return;
+    }
+
+    const [giveaway] = await db
+      .select()
+      .from(giveawaysTable)
+      .where(eq(giveawaysTable.id, id));
+
+    if (!giveaway) {
+      res.status(404).json({ success: false, message: "Giveaway not found" });
+      return;
+    }
+
+    await sendGiveawayEntry({ giveawayTitle: giveaway.title, username: username.trim() });
+
+    res.json({ success: true, message: "Entry submitted successfully!" });
+  } catch (err) {
+    req.log.error({ err }, "Failed to process giveaway entry");
+    res.status(500).json({ success: false, message: "Failed to submit entry" });
   }
 });
 

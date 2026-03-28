@@ -16,7 +16,13 @@ import type {
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { CreateGiveaway, Giveaway, HealthStatus } from "./api.schemas";
+import type {
+  CreateGiveaway,
+  EnterGiveaway,
+  EnterGiveawayResponse,
+  Giveaway,
+  HealthStatus,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
 import type { ErrorType, BodyType } from "../custom-fetch";
@@ -263,6 +269,93 @@ export const useCreateGiveaway = <
   TContext
 > => {
   return useMutation(getCreateGiveawayMutationOptions(options));
+};
+
+/**
+ * @summary Enter a giveaway with a username
+ */
+export const getEnterGiveawayUrl = (id: number) => {
+  return `/api/giveaways/${id}/enter`;
+};
+
+export const enterGiveaway = async (
+  id: number,
+  enterGiveaway: EnterGiveaway,
+  options?: RequestInit,
+): Promise<EnterGiveawayResponse> => {
+  return customFetch<EnterGiveawayResponse>(getEnterGiveawayUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(enterGiveaway),
+  });
+};
+
+export const getEnterGiveawayMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof enterGiveaway>>,
+    TError,
+    { id: number; data: BodyType<EnterGiveaway> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof enterGiveaway>>,
+  TError,
+  { id: number; data: BodyType<EnterGiveaway> },
+  TContext
+> => {
+  const mutationKey = ["enterGiveaway"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof enterGiveaway>>,
+    { id: number; data: BodyType<EnterGiveaway> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return enterGiveaway(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type EnterGiveawayMutationResult = NonNullable<
+  Awaited<ReturnType<typeof enterGiveaway>>
+>;
+export type EnterGiveawayMutationBody = BodyType<EnterGiveaway>;
+export type EnterGiveawayMutationError = ErrorType<void>;
+
+/**
+ * @summary Enter a giveaway with a username
+ */
+export const useEnterGiveaway = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof enterGiveaway>>,
+    TError,
+    { id: number; data: BodyType<EnterGiveaway> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof enterGiveaway>>,
+  TError,
+  { id: number; data: BodyType<EnterGiveaway> },
+  TContext
+> => {
+  return useMutation(getEnterGiveawayMutationOptions(options));
 };
 
 /**

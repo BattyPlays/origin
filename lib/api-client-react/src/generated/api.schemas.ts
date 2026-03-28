@@ -21,6 +21,15 @@ export interface Giveaway {
   createdAt: string;
 }
 
+export interface EnterGiveaway {
+  username: string;
+}
+
+export interface EnterGiveawayResponse {
+  success: boolean;
+  message: string;
+}
+
 export interface CreateGiveaway {
   title: string;
   description: string;

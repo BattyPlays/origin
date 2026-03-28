@@ -57,6 +57,32 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Giveaway"
+  /giveaways/{id}/enter:
+    post:
+      operationId: enterGiveaway
+      tags: [giveaways]
+      summary: Enter a giveaway with a username
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EnterGiveaway"
+      responses:
+        "200":
+          description: Entry submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EnterGiveawayResponse"
+        "404":
+          description: Giveaway not found
   /giveaways/{id}:
     get:
       operationId: getGiveaway
@@ -132,6 +158,23 @@ components:
         - entryLink
         - isActive
         - createdAt
+    EnterGiveaway:
+      type: object
+      properties:
+        username:
+          type: string
+      required:
+        - username
+    EnterGiveawayResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+        - message
     CreateGiveaway:
       type: object
       properties:
